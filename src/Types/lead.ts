@@ -61,9 +61,12 @@ export interface LeadQueryParams {
   pageSize?: number;
   search?: string;
   sort?: string;
-  sourceId?: number;
   statusId?: number;
   interestId?: number;
-  lostReasonId?: number;
-  assignedToUserId?: string;
+  sourceId?: number;
+  assignedToId?: string;
+  campaignName?: string;
+  overdueOnly?: boolean;
+  fromDate?: string;
+  toDate?: string;
 }

@@ -10,7 +10,11 @@ import { useState } from "react";
 import { useAuthStore } from "../Auth/useAuthStore";
 import { useDebounce } from "../../Shared/Hooks/useDebounce";
 import { useI18n } from "../../Shared/I18n/translations";
-import type { StatusDto } from "../../Types/status";
+import {
+    normalizeStatusCategory,
+    toStatusCategoryNumber,
+    type StatusDto,
+} from "../../Types/status";
 import { StatusFormModal } from "./StatusFormModal";
 import { useDeleteStatus, useStatuses, useUpdateStatus } from "./useStatuses";
 
@@ -61,6 +65,7 @@ export function StatusPage() {
         loadError: "حدث خطأ أثناء تحميل البيانات.",
         empty: "لا توجد حالات مطابقة لبحثك حالياً.",
         colName: "اسم الحالة",
+        colCategory: "التصنيف",
         colStatus: "الحالة",
         colActions: "الإجراءات",
         active: "نشط",
@@ -91,6 +96,7 @@ export function StatusPage() {
         loadError: "Failed to load statuses.",
         empty: "No statuses match your current search or filter.",
         colName: "Status Name",
+        colCategory: "Category",
         colStatus: "State",
         colActions: "Actions",
         active: "Active",
@@ -124,11 +130,13 @@ export function StatusPage() {
 
     const handleToggleActive = (status: StatusDto) => {
     if (!canManage) return;
+    const category = normalizeStatusCategory(status.category);
     updateMutation.mutate({
         id: status.id,
         payload: {
             name: status.name,
             isActive: !status.isActive,
+            category: toStatusCategoryNumber(category),
         },
         });
     };
@@ -234,6 +242,7 @@ export function StatusPage() {
                     <tr>
                     <th className="px-4 py-3.5 text-start">#</th>
                     <th className="px-4 py-3.5 text-start">{labels.colName}</th>
+                    <th className="px-4 py-3.5 text-start">{labels.colCategory}</th>
                     <th className="px-4 py-3.5 text-start">{labels.colStatus}</th>
                     {canManage && (
                         <th className="px-4 py-3.5 text-end">
@@ -243,7 +252,9 @@ export function StatusPage() {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {statuses.map((status) => (
+                    {statuses.map((status) => {
+                    const category = normalizeStatusCategory(status.category);
+                    return (
                     <tr
                         key={status.id}
                         className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
@@ -253,6 +264,11 @@ export function StatusPage() {
                         </td>
                         <td className="px-4 py-3.5 font-semibold text-slate-900 dark:text-white">
                         {status.name}
+                        </td>
+                        <td className="px-4 py-3.5">
+                        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            {category}
+                        </span>
                         </td>
                         <td className="px-4 py-3.5">
                         <button
@@ -297,7 +313,8 @@ export function StatusPage() {
                         </td>
                         )}
                     </tr>
-                    ))}
+                    );
+                    })}
                 </tbody>
                 </table>
             </div>
